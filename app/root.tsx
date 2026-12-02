@@ -5,6 +5,8 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  Link,
+  NavLink
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -42,7 +44,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <div className="min-h-[100dvh] flex flex-col">
+      <Header />                    
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <nav aria-label="Primary" className="sticky bottom-0 flex bg-white border-t">
+        <NavLink to="/map"> Map </NavLink>
+        <NavLink to="/dashboard"> Dashboard </NavLink>
+        <NavLink to="/profile"> Profile </NavLink>
+      </nav>
+    </div>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
