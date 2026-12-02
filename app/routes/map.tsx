@@ -1,12 +1,12 @@
-import { useLoaderData } from "react-router";
+import { useLoaderData, Form, useActionData } from "react-router";
+import { supabase } from "../api/supabase";   
 import { useEffect, useState } from "react";
-import { getSupabase } from "~/api/supabase.server";
-import MapView from "../components/MapView.client";
+import MapView from "../components/MapView";
 
 export async function loader() {
-  const supabase = getSupabase();
-  const { data } = await supabase.from("sightings").select("*");
-  return { sightings: data ?? [] };       // shape: direct from api; view never imports supabase
+  const { data, error } = await supabase.from("sightings").select("*");
+  if (error) throw new Response(error.message, { status: 500 });  
+  return { sightings: data ?? [] };
 }
 
 export default function Map() {

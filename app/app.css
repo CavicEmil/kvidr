@@ -1,13 +1,20 @@
+@import url("https://use.typekit.net/qyy4gnx.css");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-body: objektiv-mk3, sans-serif;
+  --font-heading: tt-commons-pro, sans-serif;
+  --color-midnight-edition: #061518; /* use instead of black */
+  --color-white-lilac: #E7E5E8; /* instead of white */
+  --color-herbes-prevence: #396149; /* main braind color, used in logo */
+  --color-decor-yellow: #F7BC00; /* main accent color */
+  --color-radish-lips: #EA3353; /* secondary accent, can use for warning/error */
 }
 
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+  @apply bg-white-lilac dark:bg-midnight-edition;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
