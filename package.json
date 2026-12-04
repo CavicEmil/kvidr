@@ -7,7 +7,8 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "seed": "node --env-file=.env scripts/seed-encyclopedia.mjs"
+    "seed": "node --env-file=.env scripts/seed-encyclopedia.mjs",
+    "seed:sightings": "node --env-file=.env scripts/seed-sightings.mjs"
   },
   "dependencies": {
     "@react-router/node": "^8.5.2",

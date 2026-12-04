@@ -1,8 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-/* ── Reference data ────────────────────────────────────────────────
-   `binomial` is the natural key: Latin names are stable and unique,
-   unlike Danish names which can collide across regions. */
+/* Seed data */
 
 const SPECIES = [
   // ── Mammals ──
@@ -76,15 +74,15 @@ const SPECIES = [
 
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  console.error("Missing SUPABASE_URL or SUPABASE_ANON_KEY in environment.");
-  console.error("Add them to .env (no VITE_ prefix) and run via `npm run seed`.");
+  console.error("Missing SUPABASE_URL or keys in environment.");
+  console.error("Add them to .env and run via `npm run seed`.");
   process.exit(1);
 }
 
-/* Data sanity before we touch the network — fail fast, fail loudly. */
+/* Data validation */
 function validate(entries) {
   const problems = [];
   const seen = new Set();

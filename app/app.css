@@ -14,7 +14,7 @@
 
 html,
 body {
-  @apply bg-white-lilac dark:bg-midnight-edition;
+  @apply bg-white-lilac font-body text-midnight-edition dark:bg-midnight-edition dark:text-white-lilac;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
