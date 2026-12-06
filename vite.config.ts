@@ -9,10 +9,11 @@ export default defineConfig({
       /* maplibre worker to fix build missing map */
       name: "emit-maplibre-worker",
       apply: "build",                       
-      generateBundle() {
+      generateBundle(options) {
+        if (this.environment && this.environment.name !== "client") return;
         this.emitFile({
           type: "asset",
-          fileName: "maplibre-gl-worker.mjs",
+          fileName: "assets/maplibre-gl-worker.mjs",
           source: readFileSync(
             "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
             "utf-8",
