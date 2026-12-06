@@ -7,7 +7,8 @@ import {
   ScrollRestoration,
   Link,
   NavLink,
-  useRouteLoaderData
+  useRouteLoaderData,
+  useLocation
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -20,6 +21,7 @@ export async function clientLoader() {
   const session = await getSession();
   return { user: session?.user ?? null };
 }
+
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -34,6 +36,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
         <title>kvidr.</title>
+        <script dangerouslySetInnerHTML={{ __html: `
+            (function () {
+              try {
+                var t = localStorage.getItem("theme");
+                var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.classList.toggle("dark", dark);
+                document.documentElement.style.colorScheme = dark ? "dark" : "light";
+              } catch (e) {}
+            })();
+          ` }} />
       </head>
       <body>
         {children}
@@ -44,14 +56,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+const CHROMELESS = ["/dashboard","/profile"];
+
 export default function App() {
+  const { pathname } = useLocation();
+  const showChrome = !CHROMELESS.some((p) => pathname.startsWith(p));
   return (
     <div className="min-h-[100dvh] flex flex-col">
-      <Header />                    
+      {showChrome && <Header />}                  
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {showChrome && <Footer />}
     </div>
   );
 }

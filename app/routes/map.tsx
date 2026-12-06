@@ -6,6 +6,7 @@ import { requireUser } from "../api/auth";
 import MapView from "../components/MapView";
 import SightingCard from "../components/SightingCard";
 import PostSightingForm from "../components/PostSightingForm";
+import AuthorRow from "~/components/AuthorRow";
 
 /* Data: sightings joined with their encyclopedia entry.
    Selecting only what the UI needs — the eco-refinement lever, already pulled. */
@@ -16,8 +17,12 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const view = url.searchParams.get("view") === "list" ? "list" : "map";
 
   const [sightingsRes, speciesRes] = await Promise.all([
-    supabase.from("sightings").select("id, title, description, observed_at, lat, lng, image_path, encyclopedia_id(name, binomial, image_path)"),
-    supabase.from("encyclopedia").select("id, name, binomial"),
+  supabase.from("sightings").select(
+    "id, title, description, observed_at, lat, lng, image_path, " +
+    "encyclopedia_id(name, binomial, image_path), " +
+    "profile(name, profile_image_path)"
+  ),    
+  supabase.from("encyclopedia").select("id, name, binomial"),
   ]);
 
   console.log("sightings values is ", sightingsRes.data);

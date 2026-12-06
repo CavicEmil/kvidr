@@ -2,7 +2,8 @@ import Map, { Marker, Popup } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useState } from "react";
 import type { Sighting } from "../types";
-import SightingCard from "./SightingCard";
+import { sightingImage } from "../api/storage";
+import AuthorRow from "./AuthorRow";
 
 type Props = { sightings: Sighting[], className?: string };
 
@@ -22,22 +23,56 @@ export default function MapView({ sightings, className }: Props) {
       onKeyDown={(e) => { 
         if (e.key === "Escape") setSelected(null); }}
     >
-      {sightings.map((s) =>
-        s.lat && s.lng ? (
-          <Marker key={s.id} latitude={s.lat} longitude={s.lng}
-            // markers ARE focusable links in react-map-gl when given children
-            onClick={() => setSelected(s)}>
-            <button type="button" aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
-              className="size-4 rounded-full bg-herbes-prevence border-2 border-white cursor-pointer
-                         focus-visible:outline-2 focus-visible:outline-decor-yellow" />
-          </Marker>
-        ) : null
-      )}
+    {sightings.map((s) =>
+      s.lat != null && s.lng != null ? (
+        <Marker key={s.id} latitude={s.lat} longitude={s.lng} anchor="center">
+          <button
+            type="button"
+            onClick={() => setSelected(s)}
+            aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
+            className="size-8 rounded-full border-2 border-herbes-prevence bg-herbes-prevence
+                      bg-center bg-cover shadow-lg cursor-pointer
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-decor-yellow"
+            style={sightingImage(s)
+              ? { backgroundImage: `url(${sightingImage(s)})` }
+              : undefined}
+          />
+        </Marker>
+      ) : null
+    )}
 
       {selected && (
         <Popup latitude={selected.lat} longitude={selected.lng}
-          onClose={() => setSelected(null)} closeOnClick={false} focusAfterOpen>
-          <SightingCard sighting={selected} compact />
+          onClose={() => setSelected(null)} closeOnClick={false}
+          maxWidth="320px" className="rounded-card overflow-hidden">
+
+          {/* Background image via layering: img with object-cover, content above */}
+          <div className="relative dark:bg-midnight-edition">
+            {sightingImage(selected) && (
+              <img src={sightingImage(selected)!} alt=""
+                aria-hidden="true"
+                className="h-28 w-full rounded-t-card object-cover" />
+            )}
+            {/* <div className="p-3">
+              <h2 className="font-heading text-lg text-herbes-prevence">{selected.title}</h2>
+              <p className="text-small text-neutral-600">
+                {new Date(selected.observed_at).toLocaleDateString("da-DK")} · {selected.profile?.name ?? "ukendt"}
+              </p>
+              {selected.description && (
+                <p className="mt-1 text-small">{selected.description}</p>
+              )}
+            </div> */}
+            <div className="p-3 ">
+              <AuthorRow
+                profile={selected.profile}
+                meta={new Date(selected.observed_at).toLocaleDateString("da-DK")}
+              />
+              <h2 className="mt-2 font-heading text-herbes-prevence text-lg">{selected.title}</h2>
+              {selected.description && (
+                <p className="mt-1 text-small">{selected.description}</p>
+              )}
+            </div>
+          </div>
         </Popup>
       )}
     </Map>
