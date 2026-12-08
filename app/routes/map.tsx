@@ -1,15 +1,14 @@
 import { redirect, Form, Link, useLoaderData, useActionData, useNavigation, useSearchParams, useRevalidator } from "react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import type { Route } from "./+types/map";
 import { supabase } from "../api/supabase";
 import { requireUser } from "../api/auth";
-import MapView from "../components/MapView";
 import SightingCard from "../components/SightingCard";
 import PostSightingForm from "../components/PostSightingForm";
 import AuthorRow from "~/components/AuthorRow";
 
-/* Data: sightings joined with their encyclopedia entry.
-   Selecting only what the UI needs — the eco-refinement lever, already pulled. */
+const MapView = lazy(() => import("../components/MapView"));
+
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   await requireUser({ request });
 
@@ -35,7 +34,6 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   return { view, sightings: sightingsRes.data ?? [], species: speciesRes.data ?? [] };
 }
 
-/* Mutation: insert the sighting, then redirect back — revalidation is automatic. */
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const session = await requireUser({ request });
   const form = await request.formData();
@@ -76,13 +74,7 @@ export default function Map() {
 
   return (
     <div className="relative flex flex-col">
-      {/* Skip link: first focusable element, for keyboard + SR users */}
-      <a href="#sightings-list"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">
-        Gå til artslisten
-      </a>
 
-      {/* View toggle — visible, both views are first-class citizens */}
       <div className="flex items-center justify-between p-4">
         <h1 className="font-heading text-herbes-prevence">Artsobservationer</h1>
         <button type="button" onClick={toggleView}
@@ -92,13 +84,19 @@ export default function Map() {
         </button>
       </div>
 
-      {/* SR-only status: result context without pretending the canvas is navigable */}
       <p role="status" aria-live="polite" className="sr-only">
         {sightings.length} observationer vises.
       </p>
 
       {view === "map" ? (
-        <MapView sightings={sightings} className="h-[70dvh]" />
+        <Suspense fallback={
+        <div className="absolute inset-0 rounded-card bg-white-lilac dark:bg-midnight-edition/40
+                        animate-pulse flex items-center justify-center text-neutral-600">
+          Indlæser kort…
+        </div>
+        }>
+          <MapView sightings={sightings} className="h-[70dvh]" />
+        </Suspense>
       ) : (
         <ul id="sightings-list" aria-label="Observationer" className="flex flex-col gap-related p-4">
           {sightings.map((s) => (
@@ -109,7 +107,6 @@ export default function Map() {
         </ul>
       )}
 
-      {/* The + button — opens the post dialog */}
       <button type="button" onClick={() => setDialogOpen(true)}
         aria-label="Ny observation"
         className="fixed bottom-24 right-4 z-40 size-14 rounded-full bg-herbes-prevence

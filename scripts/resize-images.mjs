@@ -11,8 +11,8 @@ await mkdir(OUT, { recursive: true });
 for (const file of await readdir(SRC)) {
   if (!/\.jpe?g$/i.test(file)) continue;
   await sharp(`${SRC}/${file}`)
-    .resize({ width: WIDTH, withoutEnlargement: true })
-    .jpeg({ quality: 72, mozjpeg: true })
-    .toFile(`${OUT}/${file}`);
+  .resize({ width: 800, withoutEnlargement: true })
+  .webp({ quality: 72 })               
+  .toFile(`${OUT}/${file.replace(/\.jpe?g$/i, ".webp")}`);
   console.log("resized:", file);
 }
