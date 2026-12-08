@@ -34,7 +34,7 @@ export default function MapView({ sightings, className }: Props) {
   return (
     <Map
       mapStyle="https://tiles.openfreemap.org/styles/liberty" /* alternatively swapping this out for "bright" ver for better visibility */
-      initialViewState={{ longitude: 10.21, latitude: 56.16, zoom: 11 }}
+      initialViewState={{ longitude: 10.21, latitude: 56.15, zoom: 14 }}
       style={{ width: "100%", height: "70dvh" }}
       reuseMaps
       className={className}
