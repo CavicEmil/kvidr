@@ -1,6 +1,7 @@
-import Map, { Marker, Popup } from "react-map-gl/maplibre";
+import Supercluster from "supercluster";
+import Map, { Marker, Popup, type MapRef } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useState } from "react";
+import { useState, useMemo, useRef } from "react";
 import type { Sighting } from "../types";
 import { sightingImage } from "../api/storage";
 import AuthorRow from "./AuthorRow";
@@ -11,12 +12,40 @@ const MAX_MARKERS = 80; /* so we dont load too many ever */
 
 export default function MapView({ sightings, className }: Props) {
   const [selected, setSelected] = useState<Sighting | null>(null);
+  const mapRef = useRef<MapRef>(null);
   const [bounds, setBounds] = useState<Bounds>(null);
+  const [zoom, setZoom] = useState(11);
 
-  function updateBounds(e: { target: { getBounds: () => { toArray: () => number[][] } } }) {
-    const [[minLng, minLat], [maxLng, maxLat]] = e.target.getBounds().toArray();
-    setBounds({ minLat, minLng, maxLat, maxLng });
+  /* overlapping pins in clusters fix */
+  const clusterIndex = useMemo(() => {
+    const sc = new Supercluster({ radius: 40, maxZoom: 16 });
+    sc.load(
+      sightings
+        .filter((s) => s.lat != null && s.lng != null)
+        .map((s) => ({
+          type: "Feature" as const,
+          properties: { cluster: false, sightingId: s.id },
+          geometry: { type: "Point" as const, coordinates: [s.lng!, s.lat!] },
+        })),
+    );
+    return sc;
+  }, [sightings]);
+
+  const clusters = useMemo(() => {
+    if (!bounds) return [];
+    return clusterIndex.getClusters(
+      [bounds.minLng, bounds.minLat, bounds.maxLng, bounds.maxLat],
+      Math.floor(zoom),
+    );
+  }, [clusterIndex, bounds, zoom]);
+
+  function updateBounds(e: { target: any }) {
+    const map = e.target;
+    const [[minLng, minLat], [maxLng, maxLat]] = map.getBounds().toArray();
+    setBounds({ minLng, minLat, maxLng, maxLat });
+    setZoom(map.getZoom());
   }
+
 
   const visibleSightings = !bounds
     ? []                                              
@@ -46,21 +75,43 @@ export default function MapView({ sightings, className }: Props) {
       onKeyDown={(e) => { 
         if (e.key === "Escape") setSelected(null); }}
     >
-    {markers.map((s) => (
-        <Marker key={s.id} latitude={s.lat!} longitude={s.lng!} anchor="center">
+    {clusters.map((c) =>
+      c.properties.cluster ? (
+        <Marker key={`cluster-${c.id}`} latitude={c.geometry.coordinates[1]}
+          longitude={c.geometry.coordinates[0]} anchor="center">
           <button
             type="button"
-            onClick={() => setSelected(s)}
-            aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
-            className="relative size-11 rounded-full bg-transparent cursor-pointer
-            focus-visible:outline-2 focus-visible:outline-decor-yellow"
-          >
-            <span aria-hidden="true"
-              className="block size-8 rounded-full border-2 border-herbes-prevence
-              bg-herbes-prevence bg-center bg-cover shadow-lg"
-              style={sightingImage(s) ? { backgroundImage: `url(${sightingImage(s)})` } : undefined} />
+            aria-label={`${c.properties.point_count} observationer — zoom ind`}
+            onClick={() =>
+              mapRef.current?.easeTo({
+                center: c.geometry.coordinates as [number, number],
+                zoom: clusterIndex.getClusterExpansionZoom(c.id),
+              })
+            }
+            className="size-11 rounded-full bg-herbes-prevence text-white-lilac
+                      font-heading shadow-lg cursor-pointer
+                      focus-visible:outline-2 focus-visible:outline-decor-yellow">
+            {c.properties.point_count}
           </button>
         </Marker>
+        ) : (
+          markers.map((s) => (
+              <Marker key={s.id} latitude={s.lat!} longitude={s.lng!} anchor="center">
+                <button
+                  type="button"
+                  onClick={() => setSelected(s)}
+                  aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
+                  className="relative size-11 rounded-full bg-transparent cursor-pointer
+                  focus-visible:outline-2 focus-visible:outline-decor-yellow"
+                >
+                  <span aria-hidden="true"
+                    className="block size-8 rounded-full border-2 border-herbes-prevence
+                    bg-herbes-prevence bg-center bg-cover shadow-lg"
+                    style={sightingImage(s) ? { backgroundImage: `url(${sightingImage(s)})` } : undefined} />
+                </button>
+              </Marker>
+            )   
+          )
       ))}
 
       {selected && (
