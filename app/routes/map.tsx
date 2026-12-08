@@ -24,8 +24,6 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   supabase.from("encyclopedia").select("id, name, binomial"),
   ]);
 
-  console.log("sightings values is ", sightingsRes.data);
-
   if (sightingsRes.error) throw new Response(sightingsRes.error.message, { status: 500 });
   if (speciesRes.error) throw new Response(speciesRes.error.message, { status: 500 });
 
@@ -90,8 +88,8 @@ export default function Map() {
 
       {view === "map" ? (
         <Suspense fallback={
-        <div className="absolute inset-0 rounded-card bg-white-lilac dark:bg-midnight-edition/40
-                        animate-pulse flex items-center justify-center text-neutral-600">
+        <div className="h-[70dvh] rounded-card bg-white-lilac dark:bg-midnight-edition/40
+                  animate-pulse flex items-center justify-center text-neutral-600">
           Indlæser kort…
         </div>
         }>

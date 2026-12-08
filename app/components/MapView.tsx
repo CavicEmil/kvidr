@@ -52,13 +52,14 @@ export default function MapView({ sightings, className }: Props) {
             type="button"
             onClick={() => setSelected(s)}
             aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
-            className="size-8 rounded-full border-2 border-herbes-prevence bg-herbes-prevence
-                      bg-center bg-cover shadow-lg cursor-pointer
-                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-decor-yellow"
-            style={sightingImage(s)
-              ? { backgroundImage: `url(${sightingImage(s)})` }
-              : undefined}
-          />
+            className="relative size-11 rounded-full bg-transparent cursor-pointer
+            focus-visible:outline-2 focus-visible:outline-decor-yellow"
+          >
+            <span aria-hidden="true"
+              className="block size-8 rounded-full border-2 border-herbes-prevence
+              bg-herbes-prevence bg-center bg-cover shadow-lg"
+              style={sightingImage(s) ? { backgroundImage: `url(${sightingImage(s)})` } : undefined} />
+          </button>
         </Marker>
       ))}
 
