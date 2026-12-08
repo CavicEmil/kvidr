@@ -33,6 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="manifest" href="/site.webmanifest"></link>
+        <link rel="stylesheet" href="https://use.typekit.net/qyy4gnx.css" media="print" onLoad="this.media='all'" />
         <Meta />
         <Links />
         <title>kvidr.</title>
@@ -63,8 +64,14 @@ export default function App() {
   const showChrome = !CHROMELESS.some((p) => pathname.startsWith(p));
   return (
     <div className="min-h-[100dvh] flex flex-col">
+      <a href="#main"
+        className="absolute left-4 top-4 z-50 -translate-y-24 rounded-button
+                  bg-herbes-prevence px-4 py-2 text-white-lilac transition
+                  focus:translate-y-0">
+        Hop til hovedindhold
+      </a>
       {showChrome && <Header />}                  
-      <main className="flex-1">
+      <main className="flex-1" id="main">
         <Outlet />
       </main>
       {showChrome && <Footer />}
