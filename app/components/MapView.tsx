@@ -75,9 +75,12 @@ export default function MapView({ sightings, className }: Props) {
       onKeyDown={(e) => { 
         if (e.key === "Escape") setSelected(null); }}
     >
-    {clusters.map((c) =>
-      c.properties.cluster ? (
-        <Marker key={`cluster-${c.id}`} latitude={c.geometry.coordinates[1]}
+    {clusters.map((c) => {
+    /* cluster view */
+    if (c.properties.cluster) {
+      return (
+        <Marker key={`cluster-${c.id}`}
+          latitude={c.geometry.coordinates[1]}
           longitude={c.geometry.coordinates[0]} anchor="center">
           <button
             type="button"
@@ -94,25 +97,30 @@ export default function MapView({ sightings, className }: Props) {
             {c.properties.point_count}
           </button>
         </Marker>
-        ) : (
-          markers.map((s) => (
-              <Marker key={s.id} latitude={s.lat!} longitude={s.lng!} anchor="center">
-                <button
-                  type="button"
-                  onClick={() => setSelected(s)}
-                  aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
-                  className="relative size-11 rounded-full bg-transparent cursor-pointer
-                  focus-visible:outline-2 focus-visible:outline-decor-yellow"
-                >
-                  <span aria-hidden="true"
-                    className="block size-8 rounded-full border-2 border-herbes-prevence
-                    bg-herbes-prevence bg-center bg-cover shadow-lg"
-                    style={sightingImage(s) ? { backgroundImage: `url(${sightingImage(s)})` } : undefined} />
-                </button>
-              </Marker>
-            )   
-          )
-      ))}
+      );
+    }
+    /* single pin */
+    const s = sightings.find((x) => x.id === c.properties.sightingId);
+      if (!s) return null;
+
+    return (
+      <Marker key={s.id} latitude={s.lat!} longitude={s.lng!} anchor="center">
+        <button
+          type="button"
+          onClick={() => setSelected(s)}
+          aria-label={`${s.title}, ${new Date(s.observed_at).toLocaleDateString("da-DK")}`}
+          className="relative size-11 rounded-full bg-transparent cursor-pointer
+                    focus-visible:outline-2 focus-visible:outline-decor-yellow">
+          <span aria-hidden="true"
+            className="block size-8 rounded-full border-2 border-herbes-prevence
+                      bg-herbes-prevence bg-center bg-cover shadow-lg"
+            style={sightingImage(s)
+              ? { backgroundImage: `url(${sightingImage(s)})` }
+              : undefined} />
+        </button>
+      </Marker>
+    );
+  })}
 
       {selected && (
         <Popup latitude={selected.lat} longitude={selected.lng}
