@@ -64,6 +64,13 @@ export default function App() {
   const showChrome = !CHROMELESS.some((p) => pathname.startsWith(p));
   return (
     <div className="min-h-[100dvh] flex flex-col">
+      <a href="#footer-nav"
+        className="absolute left-4 top-4 z-50 -translate-y-24 rounded-button
+                    bg-herbes-prevence px-4 py-2 text-white-lilac transition
+                    focus:translate-y-0 focus-visible:outline-2
+                    focus-visible:outline-offset-2 focus-visible:outline-decor-yellow">
+        Gå til navigation
+      </a>
       <a href="#main"
         className="absolute left-4 top-4 z-50 -translate-y-24 rounded-button
                     bg-herbes-prevence px-4 py-2 text-white-lilac transition
@@ -71,11 +78,12 @@ export default function App() {
                     focus-visible:outline-offset-2 focus-visible:outline-decor-yellow">
         Gå til kortet
       </a>
-      {showChrome && <Header />}                  
+      {showChrome && <Header />}               
       <main className="flex-1" id="main">
         <Outlet />
       </main>
-      {showChrome && <Footer />}
+      {showChrome && 
+      <Footer />}
     </div>
   );
 }

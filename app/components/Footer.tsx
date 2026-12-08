@@ -8,7 +8,7 @@ const items = [
 
 export default function Footer() {
   return (
-    <nav aria-label="Hovednavigation">
+    <nav id="footer-nav" aria-label="Hovednavigation">
       <div className="connected-buttons">
         {items.map(({ to, label }) => (
           <NavLink key={to} to={to} className="btn">

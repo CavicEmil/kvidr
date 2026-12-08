@@ -73,7 +73,7 @@ export default function MapView({ sightings, className }: Props) {
       onMoveEnd={updateBounds}
       onResize={updateBounds}
       onKeyDown={(e) => { 
-        if (e.key === "Escape") setSelected(null); }}
+        if (e.key === "Escape" && selected) setSelected(null); }}
     >
     {clusters.map((c) => {
     /* cluster view */
