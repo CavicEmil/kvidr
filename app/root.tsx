@@ -66,9 +66,10 @@ export default function App() {
     <div className="min-h-[100dvh] flex flex-col">
       <a href="#main"
         className="absolute left-4 top-4 z-50 -translate-y-24 rounded-button
-                  bg-herbes-prevence px-4 py-2 text-white-lilac transition
-                  focus:translate-y-0">
-        Hop til hovedindhold
+                    bg-herbes-prevence px-4 py-2 text-white-lilac transition
+                    focus:translate-y-0 focus-visible:outline-2
+                    focus-visible:outline-offset-2 focus-visible:outline-decor-yellow">
+        Gå til kortet
       </a>
       {showChrome && <Header />}                  
       <main className="flex-1" id="main">

@@ -5,11 +5,31 @@ import type { Sighting } from "../types";
 import { sightingImage } from "../api/storage";
 import AuthorRow from "./AuthorRow";
 
+type Bounds = { minLat: number; minLng: number; maxLat: number; maxLng: number } | null;
 type Props = { sightings: Sighting[], className?: string };
+const MAX_MARKERS = 80; /* so we dont load too many ever */
 
 export default function MapView({ sightings, className }: Props) {
   const [selected, setSelected] = useState<Sighting | null>(null);
-  console.log("MapView gives selected is", selected);
+  const [bounds, setBounds] = useState<Bounds>(null);
+
+  function updateBounds(e: { target: { getBounds: () => { toArray: () => number[][] } } }) {
+    const [[minLng, minLat], [maxLng, maxLat]] = e.target.getBounds().toArray();
+    setBounds({ minLat, minLng, maxLat, maxLng });
+  }
+
+  const visibleSightings = !bounds
+    ? []                                              
+    : sightings.filter((s) =>
+        s.lat != null && s.lng != null &&
+        s.lat >= bounds.minLat && s.lat <= bounds.maxLat &&
+        s.lng >= bounds.minLng && s.lng <= bounds.maxLng
+      );
+
+  const markers = visibleSightings.length > MAX_MARKERS
+    ? visibleSightings.slice(0, MAX_MARKERS)
+    : visibleSightings;
+
 
   return (
     <Map
@@ -19,13 +39,15 @@ export default function MapView({ sightings, className }: Props) {
       reuseMaps
       className={className}
       role="application"
-      aria-label="Kort over observationer. Brug listen for tasteturnavigation."
+      aria-label="Kort over observationer. Brug listen for tastaturnavigation."
+      onLoad={updateBounds} 
+      onMoveEnd={updateBounds}
+      onResize={updateBounds}
       onKeyDown={(e) => { 
         if (e.key === "Escape") setSelected(null); }}
     >
-    {sightings.map((s) =>
-      s.lat != null && s.lng != null ? (
-        <Marker key={s.id} latitude={s.lat} longitude={s.lng} anchor="center">
+    {markers.map((s) => (
+        <Marker key={s.id} latitude={s.lat!} longitude={s.lng!} anchor="center">
           <button
             type="button"
             onClick={() => setSelected(s)}
@@ -38,8 +60,7 @@ export default function MapView({ sightings, className }: Props) {
               : undefined}
           />
         </Marker>
-      ) : null
-    )}
+      ))}
 
       {selected && (
         <Popup latitude={selected.lat} longitude={selected.lng}
